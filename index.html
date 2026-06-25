@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dashboard</title>
+<style>
+  :root {
+    --bg:#0b0e14; --card:#151a23; --card2:#1c2230; --txt:#e8edf5; --muted:#8a94a6;
+    --accent:#5b8cff; --good:#37d399; --line:#252c3a; --bad:#ff6b6b;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif; padding:32px; }
+  .wrap { max-width:1100px; margin:0 auto; }
+  .gate { max-width:380px; margin:12vh auto; background:linear-gradient(160deg,var(--card),var(--card2));
+    border:1px solid var(--line); border-radius:16px; padding:32px; text-align:center; }
+  .gate h2 { margin:0 0 6px; font-size:20px; }
+  .gate p { color:var(--muted); font-size:14px; margin:0 0 20px; }
+  .gate input { width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--line);
+    background:#0e131c; color:var(--txt); font-size:15px; }
+  .gate button { width:100%; margin-top:12px; padding:12px; border:0; border-radius:10px;
+    background:var(--accent); color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
+  .gate .err { color:var(--bad); font-size:13px; margin-top:12px; min-height:16px; }
+  header { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;
+    gap:12px; border-bottom:1px solid var(--line); padding-bottom:20px; margin-bottom:28px; }
+  h1 { margin:0; font-size:26px; letter-spacing:.5px; }
+  .sub { color:var(--muted); font-size:14px; margin-top:6px; }
+  .stamp { color:var(--muted); font-size:13px; text-align:right; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; }
+  .card { background:linear-gradient(160deg,var(--card),var(--card2)); border:1px solid var(--line);
+    border-radius:16px; padding:24px; }
+  .label { color:var(--muted); font-size:13px; text-transform:uppercase; letter-spacing:1px; }
+  .value { font-size:38px; font-weight:700; margin-top:10px; }
+  .value.good { color:var(--good); }
+  .hint { color:var(--muted); font-size:12px; margin-top:8px; }
+  .extra { margin-top:28px; display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:18px; }
+  .extra .card { padding:18px 24px; }
+  .extra .value { font-size:24px; }
+  table { width:100%; border-collapse:collapse; margin-top:14px; font-size:14px; }
+  th,td { text-align:right; padding:10px 12px; border-bottom:1px solid var(--line); }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; }
+  .section-title { font-size:15px; color:var(--muted); margin:40px 0 4px;
+    text-transform:uppercase; letter-spacing:1px; }
+  #app { display:none; }
+</style>
+</head>
+<body>
+<div id="gate" class="gate">
+  <h2>🔒 Dashboard privado</h2>
+  <p>Ingresá la contraseña para ver los datos.</p>
+  <form id="form">
+    <input id="pass" type="password" autocomplete="off" placeholder="Contraseña" autofocus>
+    <button type="submit">Entrar</button>
+  </form>
+  <div class="err" id="err"></div>
+</div>
+
+<div id="app" class="wrap"></div>
+
+<script>
+const ENC = { salt:"6uBGmLPTEoqYS+Eh1mJecw==", iv:"GfMRc2uSkRQk5Ktx", ct:"frshP6jga0zxaQvBGZHzo98bJe2qVjJcZbPP/XS73ILnWeS2dLly1jxxR/68p1+nZs3HF4a5CycU+cHp/va5haAWhcnM6Ql3//qbwjgZgZGM/RcdG5s0Ev45+qyTpVqr3J4HyHFx4xXYVwOa6GjinTY6ojCgg58bd7IrD8KswIh7Mv6PzdL4BLjBKXm7vv/tSodQVxxojmi9p2AghIc17oKE2bEJyYFKwhbcSR8H7Pmkqp7jxg8tIzLVaxbsML7XEK8P0oIAVVp/JbzRJm7AZ+KNPkOnZ9IiesWKmjZ2sGbVVIgHfDWEULjzJPGt92naOPJwMevvK9fgtmIe69gn9GVj1eV5O06H+XE72No86rpLFZwW5BK82nAEfnNzgmpA6mjUtHFQQy8hR+bWY3WlT9nVMi7Y/aesESNKPywog86vyLC2EFAiULD0AU9lZ1PM90qhOA3gNL3yJGc642Rj1WB6I2RnZUGFT2gDX3X122CS/dbGgREq9r4EHiQl+g71w/uf5IqTyfJfI38PRy/uX/y5u69/Wx/xKTIjUJzWnnPhEdZcTOklcBUpCVWmvZx4rFSmDOMV//XatrjuRs/yw9AXPNnLFIc1n/SwXqNtjfv6eJRWpxcJPdyn1ngcklo9ft6Xr+aBLmn8pdNNN7ZYfVvFdZEPZYsFkf3c9C+D0v2ET0FHPOvRezD3ZIKnCwCuBetwEmXqVvwa4jYfPrhc5FQVcaXTqFW0z5WMeKINxRdNc3F3fDwXEMfR8ik3kdSzEtl0xRqDdpYxaA==", iters:200000 };
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function decrypt(password) {
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(password),
+    "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey(
+    { name:"PBKDF2", salt:b64(ENC.salt), iterations:ENC.iters, hash:"SHA-256" },
+    km, { name:"AES-GCM", length:256 }, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({ name:"AES-GCM", iv:b64(ENC.iv) }, key, b64(ENC.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+function render(d) {
+  const s = d.snapshot, cur = d.currency;
+  const money = v => cur + " " + Number(v).toLocaleString("es-AR",
+    { minimumFractionDigits:2, maximumFractionDigits:2 });
+  const int = v => Number(v).toLocaleString("es-AR");
+  let rows = "";
+  d.history.slice().reverse().forEach(h => {
+    rows += `<tr><td>${h.generated_at}</td><td>${h.since} → ${h.until}</td>`
+      + `<td>${int(h.purchases)}</td><td>${money(h.cost_per_purchase)}</td>`
+      + `<td>${Number(h.roas).toFixed(2)}x</td><td>${money(h.revenue)}</td><td>${money(h.spend)}</td></tr>`;
+  });
+  document.getElementById("app").innerHTML = `
+    <header>
+      <div><h1>${d.account} · Meta Ads</h1>
+        <div class="sub">Acumulado del mes (MTD) — ${d.periodo}</div></div>
+      <div class="stamp">Actualizado<br><b>${s.generated_at}</b></div>
+    </header>
+    <div class="grid">
+      <div class="card"><div class="label">Cantidad de compras</div><div class="value">${int(s.purchases)}</div><div class="hint">Eventos de compra en el período</div></div>
+      <div class="card"><div class="label">Costo por compra</div><div class="value">${money(s.cost_per_purchase)}</div><div class="hint">Inversión ÷ compras</div></div>
+      <div class="card"><div class="label">ROAS</div><div class="value good">${Number(s.roas).toFixed(2)}x</div><div class="hint">Facturación ÷ inversión</div></div>
+      <div class="card"><div class="label">Facturación total</div><div class="value good">${money(s.revenue)}</div><div class="hint">Valor de compras atribuidas</div></div>
+    </div>
+    <div class="extra"><div class="card"><div class="label">Inversión total</div><div class="value">${money(s.spend)}</div></div></div>
+    <div class="section-title">Evolución semanal</div>
+    <table><thead><tr><th>Snapshot</th><th>Período</th><th>Compras</th><th>Costo/compra</th><th>ROAS</th><th>Facturación</th><th>Inversión</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+  document.getElementById("gate").style.display = "none";
+  document.getElementById("app").style.display = "block";
+}
+
+document.getElementById("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = document.getElementById("err");
+  err.textContent = "";
+  try {
+    const data = await decrypt(document.getElementById("pass").value);
+    render(data);
+  } catch (_) {
+    err.textContent = "Contraseña incorrecta.";
+  }
+});
+</script>
+</body>
+</html>
